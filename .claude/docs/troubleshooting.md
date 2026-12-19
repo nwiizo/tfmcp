@@ -24,7 +24,7 @@ cargo audit
   `MCP_ALLOWED_ORIGINS` and `MCP_ALLOWED_HOSTS`.
 - Disabled HCP/TFE write: confirm the operation is intentional before setting
   `ENABLE_TF_OPERATIONS=true`.
-- Terraform command mismatch: reproduce with Terraform 1.15.8, the CI/Docker
+- Terraform command mismatch: reproduce with Terraform 1.17.3, the CI/Docker
   baseline.
 
 Do not disable Origin/Host checks, safety gates, TLS verification, Clippy, or

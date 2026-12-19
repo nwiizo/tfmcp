@@ -26,7 +26,7 @@ If applicable, add screenshots to help explain your problem.
 
 ## Environment
  - OS: [e.g. macOS 14.1, Ubuntu 22.04]
- - Terraform Version: [e.g. 1.15.8]
+ - Terraform Version: [e.g. 1.17.3]
  - tfmcp Version: [e.g. 0.2.1]
  - Rust Version: [e.g. 1.88.0]
 

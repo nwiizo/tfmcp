@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand, error::ErrorKind};
 use tfmcp::TfMcp;
 use tfmcp::mcp::server::{TfMcpServer, ToolFilter};
 use tfmcp::mcp::transport::{HttpTransportConfig, TransportMode};
@@ -12,6 +12,7 @@ const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
     name = "tfmcp",
     about = "✨ A CLI tool to manage Terraform configurations and operate Terraform through the Model Context Protocol (MCP).",
     version = APP_VERSION,
+    after_long_help = "Inspect a local project\n  tfmcp --dir ./infra analyze\n\nCheck a tool set offline, then start a session\n  tfmcp mcp --toolsets default --list-tools\n  tfmcp mcp --toolsets default",
     disable_version_flag(true)
 )]
 pub struct Cli {
@@ -42,12 +43,16 @@ pub struct Cli {
 enum Commands {
     #[command(name = "mcp", about = "Launch tfmcp as an MCP server")]
     Mcp {
-        /// Tool categories to enable (comma-separated): default, terraform, registry, analysis, operations, all
-        #[arg(long, default_value = "all", value_delimiter = ',')]
+        /// Tool categories to enable (comma-separated)
+        #[arg(long, default_value = "all", value_delimiter = ',',
+            value_parser = ["all", "default", "terraform", "registry", "registry-private", "analysis", "operations"])]
         toolsets: Vec<String>,
         /// Individual tools to enable (comma-separated, overrides --toolsets)
         #[arg(long, value_delimiter = ',')]
         tools: Option<Vec<String>>,
+        /// Print the selected tool names and exit without starting the server
+        #[arg(long)]
+        list_tools: bool,
     },
 
     #[command(name = "analyze", about = "Analyze Terraform configurations")]
@@ -56,9 +61,6 @@ enum Commands {
 
 #[tokio::main]
 async fn main() {
-    // Initialize tracing/logging
-    init_logging();
-
     let cli = Cli::parse();
 
     if cli.version {
@@ -66,11 +68,32 @@ async fn main() {
         std::process::exit(0);
     }
 
+    init_logging();
     match &cli.command {
         Some(cmd) => match cmd {
-            Commands::Mcp { toolsets, tools } => {
-                logging::info("Starting tfmcp in MCP server mode");
+            Commands::Mcp {
+                toolsets,
+                tools,
+                list_tools,
+            } => {
                 let tool_filter = ToolFilter::from_cli(toolsets, tools.as_deref());
+                if *list_tools || tools.is_some() {
+                    let names = TfMcpServer::selected_tool_names(&tool_filter);
+                    if let Some(unknown) = tools.iter().flatten().find(|name| !names.contains(name))
+                    {
+                        Cli::command().error(
+                            ErrorKind::InvalidValue,
+                            format!("unknown tool {unknown:?}. Run 'tfmcp mcp --list-tools' for valid names."),
+                        ).exit();
+                    }
+                    if *list_tools {
+                        for name in names {
+                            println!("{name}");
+                        }
+                        return;
+                    }
+                }
+                logging::info("Starting tfmcp in MCP server mode");
                 match init_tfmcp(&cli).await {
                     Ok(tfmcp) => {
                         let result = match TransportMode::from_env() {

@@ -12,7 +12,7 @@ state. The app process is stopped after the check.
 
 ## Run the complete check
 
-Use Terraform 1.15.8 on PATH, matching the repository's tested baseline. The
+Use Terraform 1.17.3 on PATH, matching the repository's tested baseline. The
 provider must be downloadable from the public registry. Run from the repository
 root; use a disposable home for all test processes:
 

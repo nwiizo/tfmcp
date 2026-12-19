@@ -412,7 +412,7 @@ impl RegistryClient {
     pub fn new() -> Self {
         Self {
             client: Client::builder()
-                .user_agent("tfmcp/0.1.3")
+                .user_agent(concat!("tfmcp/", env!("CARGO_PKG_VERSION")))
                 .timeout(std::time::Duration::from_secs(30))
                 .build()
                 .unwrap_or_else(|_| Client::new()), // Fallback to default client

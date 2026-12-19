@@ -1,4 +1,4 @@
-FROM rust:1.98.1-slim-trixie@sha256:f47a8de237dcbb0b0ce1099901e60a89728e3d51f24e664b40e947171538ade7 AS builder
+FROM rust:1.100.1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN cargo build --release --locked
 FROM debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132 AS terraform
 
 ARG TARGETARCH
-ARG TERRAFORM_VERSION="1.15.8"
+ARG TERRAFORM_VERSION="1.17.3"
 
 # Package versions are fixed by the immutable base-image digest; allow security
 # updates when Dependabot refreshes that digest.
@@ -40,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Create the runtime image
 FROM debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132
 
-ARG TFMCP_VERSION="0.2.4"
+ARG TFMCP_VERSION="0.3.0"
 ARG TFMCP_REVISION="unknown"
 
 LABEL io.modelcontextprotocol.server.name="io.github.nwiizo/tfmcp" \

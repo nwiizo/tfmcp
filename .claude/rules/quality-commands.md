@@ -42,4 +42,4 @@ Run `./Release.sh vX.Y.Z`. The script additionally enforces:
 - valid MCP Registry metadata and synchronized versions
 - locked release build, package, and publish dry run
 
-CI tests Terraform 1.15.8 on Linux, macOS, and Windows.
+CI tests Terraform 1.17.3 on Linux, macOS, and Windows.

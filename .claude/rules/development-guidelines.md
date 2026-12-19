@@ -60,7 +60,7 @@
 - Use `tempfile` for file system tests
 - Add protocol integration tests when MCP schemas, annotations, error mapping,
   or transport behavior changes
-- Add Terraform 1.15.8 coverage when CLI commands or output parsing changes
+- Add Terraform 1.17.3 coverage when CLI commands or output parsing changes
 - Use real implementations rather than mock frameworks
 
 ## Refactoring

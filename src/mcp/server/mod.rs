@@ -756,12 +756,26 @@ impl TfMcpServer {
         Ok(())
     }
 
-    fn filtered_tools(&self) -> Vec<Tool> {
-        self.tool_router
+    fn select_tools(router: &ToolRouter<Self>, filter: &ToolFilter) -> Vec<Tool> {
+        router
             .list_all()
             .into_iter()
-            .filter(|tool| self.tool_filter.is_enabled(tool.name.as_ref()))
+            .filter(|tool| filter.is_enabled(tool.name.as_ref()))
             .collect()
+    }
+
+    /// Inspect the same registration and filter used for MCP discovery offline.
+    pub fn selected_tool_names(filter: &ToolFilter) -> Vec<String> {
+        let mut names: Vec<_> = Self::select_tools(&Self::tool_router(), filter)
+            .into_iter()
+            .map(|tool| tool.name.to_string())
+            .collect();
+        names.sort_unstable();
+        names
+    }
+
+    fn filtered_tools(&self) -> Vec<Tool> {
+        Self::select_tools(&self.tool_router, &self.tool_filter)
     }
 
     fn list_tools_result(&self) -> Result<ListToolsResult, McpError> {

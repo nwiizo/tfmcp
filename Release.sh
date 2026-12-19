@@ -66,6 +66,8 @@ run_isolated_tests() (
     run_step env -i \
         HOME="$test_home" USER=tfmcp-test LOGNAME=tfmcp-test \
         CARGO_HOME="$test_cargo_home" RUSTUP_HOME="$test_rustup_home" \
+        CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}" \
+        CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" RUSTC_WRAPPER="${RUSTC_WRAPPER:-}" \
         PATH="$PATH" RUSTFLAGS="${RUSTFLAGS:-}" \
         cargo test --locked --all-features
 )

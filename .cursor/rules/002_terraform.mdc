@@ -7,7 +7,7 @@ alwaysApply: false
 # Terraform Standards
 
 ## Version Support
-- Target Terraform 1.15.8 as the primary supported version.
+- Target Terraform 1.17.3 as the primary supported version.
 - Ensure backward compatibility with Terraform 1.0+ when possible.
 - Test with multiple Terraform versions for compatibility.
 

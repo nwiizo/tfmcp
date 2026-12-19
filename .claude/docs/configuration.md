@@ -20,7 +20,7 @@ remains enabled in every mode. Do not add request-scoped `TFE_TOKEN`,
 `Authorization`, or `TFE_ADDRESS` passthrough. With an organization allowlist,
 reject account-wide and ID-only TFE requests whose owner cannot be verified.
 
-Terraform 1.15.8 is the CI and Docker baseline.
+Terraform 1.17.3 is the CI and Docker baseline.
 
 ## Claude Desktop
 

@@ -212,6 +212,14 @@ async fn test_e2e_discover_lifecycle_2026_07_28() {
         .expect("modern list_resources");
     assert!(resources.ttl_ms.is_some_and(|ttl_ms| ttl_ms > 0));
     assert_eq!(resources.cache_scope, Some(CacheScope::Public));
+
+    let resource = client
+        .read_resource(ReadResourceRequestParams::new("terraform://style-guide"))
+        .await
+        .expect("modern read_resource");
+    assert_eq!(resource.contents.len(), 1);
+    assert!(resource.ttl_ms.is_some_and(|ttl_ms| ttl_ms > 0));
+    assert_eq!(resource.cache_scope, Some(CacheScope::Public));
 }
 
 #[tokio::test]
@@ -869,8 +877,9 @@ async fn test_e2e_read_resource() {
         .expect("read_resource");
 
     assert_eq!(result.contents.len(), 1);
-    assert!(result.ttl_ms.is_some_and(|ttl_ms| ttl_ms > 0));
-    assert_eq!(result.cache_scope, Some(CacheScope::Public));
+    // The initialize handshake negotiates a protocol predating cache hints.
+    assert_eq!(result.ttl_ms, None);
+    assert_eq!(result.cache_scope, None);
     // The content should contain our style guide text
     let text = &result.contents[0];
     let raw_text = serde_json::to_string(text).unwrap_or_default();

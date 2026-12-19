@@ -23,11 +23,18 @@ See tfmcp in action with Claude Desktop:
 
 ## 🎉 Current Release
 
-tfmcp v0.2.4 is the current release:
+tfmcp v0.3.0 is the current release:
 
 ```bash
-cargo install tfmcp --version 0.2.4
+cargo install tfmcp --version 0.3.0
 ```
+
+### What changed in v0.3.0
+
+Preview MCP tools with `tfmcp mcp --toolsets default --list-tools`. Check the
+selected names before connecting a client. Misspelled names now stop startup.
+The build uses Rust 1.100.1 and RMCP 3.16.0. Cache hints are verified for
+clients that negotiate the 2026-07-28 protocol.
 
 ### What's new in v0.2.4
 
@@ -81,7 +88,7 @@ docker run -it tfmcp
 ## Requirements
 
 - Rust 1.88.0+ (Rust Edition 2024)
-- Terraform CLI 1.15.8 installed and available in `PATH`
+- Terraform CLI 1.17.3 installed and available in `PATH`
 - An MCP-compatible AI client (for example, Claude Desktop or Codex)
 - Docker (optional, for containerized deployment)
 
@@ -181,6 +188,18 @@ If you're using Docker with Claude Desktop, you can set up the configuration lik
 5. tfmcp will automatically create a sample Terraform project in `~/terraform` if one doesn't exist, ensuring Claude can start working with Terraform right away. The sample project is based on the examples included in the `example/demo` directory of this repository.
 
 ## Local plan/apply workflow
+
+To check which tools a client would see, run the development build offline.
+The preview prints one name per line and exits before it opens a transport
+or reads project credentials.
+
+```sh
+tfmcp mcp --toolsets default --list-tools
+tfmcp mcp --tools inspect_terraform_project,validate_terraform --list-tools
+```
+
+`--tools` overrides the category selection. A misspelling stops the command
+with exit code 2. A listed operation still needs its normal permissions.
 
 Start with `tfmcp --dir /path/to/project mcp --toolsets terraform`.
 The default toolset supports preparation and plan review; the `terraform`
@@ -507,10 +526,10 @@ to run the same fast feedback while developing.
 Releases are done manually after the local release gate passes:
 
 1. Confirm `Cargo.toml`, `Cargo.lock`, `server.json`, `Dockerfile`, README, and `CHANGELOG.md` use the target version.
-2. Run the local release gate: `./Release.sh v0.2.4`.
+2. Run the local release gate: `./Release.sh v0.3.0`.
 3. Review `CHANGELOG.md` and the generated package.
 4. Commit and push `main`, then confirm CI passed for that exact commit.
-5. From the clean commit, publish with `./Release.sh v0.2.4 --publish`.
+5. From the clean commit, publish with `./Release.sh v0.3.0 --publish`.
 
 ## Roadmap
 
