@@ -405,7 +405,7 @@ fn description_spec(kind: ToolDescriptionKind) -> DescriptionSpec {
                 ),
             ],
             security_notes: vec![
-                "Automatically creates sample project if no .tf files exist",
+                "Creates missing directories and leaves Terraform configuration untouched",
                 "Directory changes are logged for audit purposes",
             ],
             examples: vec![ToolExample {

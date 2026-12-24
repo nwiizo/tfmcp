@@ -185,7 +185,7 @@ If you're using Docker with Claude Desktop, you can set up the configuration lik
 
 4. Restart Claude Desktop and enable the tfmcp tool.
 
-5. tfmcp will automatically create a sample Terraform project in `~/terraform` if one doesn't exist, ensuring Claude can start working with Terraform right away. The sample project is based on the examples included in the `example/demo` directory of this repository.
+5. Set `TERRAFORM_DIR` to the Terraform project you want to use. Starting tfmcp or changing the active project creates missing directories but leaves empty directories empty. To try a sample, select [example/demo](example/demo) in a checkout of this repository.
 
 ## Local plan/apply workflow
 
@@ -397,7 +397,7 @@ The tfmcp server logs are available at:
 Common issues and solutions:
 
 - **Claude can't connect to the server**: Make sure the path to the tfmcp executable is correct in your configuration
-- **Terraform project issues**: tfmcp automatically creates a sample Terraform project if none is found
+- **Empty Terraform project** — Check the active directory and select the folder containing your Terraform configuration. tfmcp leaves your configuration files untouched when selecting a project.
 - **Method not found errors**: tfmcp advertises and implements tools/list, resources/list, resources/templates/list, and resources/read
 - **Docker issues**: If using Docker, ensure your container has proper volume mounts and permissions
 

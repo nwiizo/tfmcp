@@ -13,36 +13,6 @@ use crate::terraform::state_safety::{
 };
 use std::path::{Path, PathBuf};
 
-/// Sample Terraform configuration template for auto-bootstrap
-const SAMPLE_TERRAFORM_CONTENT: &str = r#"# This is a sample Terraform file created by tfmcp
-terraform {
-  required_providers {
-    local = {
-      source  = "hashicorp/local"
-      version = "~> 2.0"
-    }
-  }
-}
-
-resource "local_file" "example" {
-  content  = "Hello from tfmcp!"
-  filename = "${path.module}/example.txt"
-}
-"#;
-
-/// Creates a sample main.tf file if it doesn't exist
-fn create_sample_terraform_file(dir: &Path) -> std::io::Result<()> {
-    let main_tf_path = dir.join("main.tf");
-    if !main_tf_path.exists() {
-        logging::info(&format!(
-            "Creating sample Terraform file at: {}",
-            main_tf_path.display()
-        ));
-        std::fs::write(&main_tf_path, SAMPLE_TERRAFORM_CONTENT)?;
-    }
-    Ok(())
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum TfMcpError {
     #[error("Terraform binary not found")]
@@ -215,36 +185,7 @@ impl TfMcp {
             return Err(TfMcpError::TerraformNotFound.into());
         }
 
-        // Create a sample Terraform file if the directory doesn't have .tf files
-        // This ensures we can always start the MCP server even without a valid Terraform project
-        let has_tf_files = std::fs::read_dir(&project_directory)
-            .map(|entries| {
-                entries
-                    .filter_map(Result::ok)
-                    .any(|entry| entry.path().extension().is_some_and(|ext| ext == "tf"))
-            })
-            .unwrap_or(false);
-
-        if !has_tf_files {
-            // Directory doesn't exist or has no .tf files, create a sample project
-            logging::info(&format!(
-                "No Terraform (.tf) files found in {}. Creating a sample project.",
-                project_directory.display()
-            ));
-
-            // Create directory if it doesn't exist
-            if !project_directory.exists() {
-                logging::info(&format!(
-                    "Creating directory: {}",
-                    project_directory.display()
-                ));
-                std::fs::create_dir_all(&project_directory)?;
-            }
-
-            // Create a sample main.tf file
-            create_sample_terraform_file(&project_directory)?;
-        }
-
+        std::fs::create_dir_all(&project_directory)?;
         let terraform_service = TerraformService::new(terraform_path, project_directory);
 
         logging::info("TfMcp initialized successfully");
@@ -379,33 +320,7 @@ impl TfMcp {
             abs_dir
         };
 
-        // ディレクトリが存在しない場合は作成
-        if !project_directory.exists() {
-            logging::info(&format!(
-                "Creating directory: {}",
-                project_directory.display()
-            ));
-            std::fs::create_dir_all(&project_directory)?;
-        }
-
-        // .tfファイルがあるか確認し、なければサンプルプロジェクトを作成
-        let has_tf_files = std::fs::read_dir(&project_directory)
-            .map(|entries| {
-                entries
-                    .filter_map(Result::ok)
-                    .any(|entry| entry.path().extension().is_some_and(|ext| ext == "tf"))
-            })
-            .unwrap_or(false);
-
-        if !has_tf_files {
-            // .tfファイルがないのでサンプルプロジェクトを作成
-            logging::info(&format!(
-                "No Terraform (.tf) files found in {}. Creating a sample project.",
-                project_directory.display()
-            ));
-            create_sample_terraform_file(&project_directory)?;
-        }
-
+        std::fs::create_dir_all(&project_directory)?;
         // TerraformServiceのプロジェクトディレクトリを変更
         match self
             .terraform_service
